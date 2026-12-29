@@ -21,3 +21,9 @@ Python · FastAPI · Uvicorn · SQLite · Groq API · pdfplumber · HTML5 · Tai
 
 ## Note
 Hosted on Render free tier — first load after inactivity may take ~50 seconds to wake up.
+
+## Run Locally
+1. Clone the repo: `git clone https://github.com/VenkySharma996/AuditFlow-AI.git`
+2. Install dependencies: `pip install -r requirements.txt`
+3. Create a `.env` file and add `GROQ_API_KEY=your_key_here`
+4. Start the server: `uvicorn main:app --reload`
