@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuditFlow AI — Invoice & Compliance Audit Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+
+    <!-- Top Navigation -->
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-10">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 font-bold text-lg">
+                    A
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight text-white">AuditFlow <span class="text-emerald-400">AI</span></h1>
+                    <p class="text-xs text-slate-400">Automated GST & Financial Compliance Audit Engine</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <span class="text-xs px-3 py-1.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                    ● Llama-3.3 Engine Active
+                </span>
+                <a href="/export-csv"
+                   class="text-sm px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium transition">
+                    Export CSV Report
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-6 py-8 space-y-8">
+
+        <!-- KPI Summary Cards -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+                <p class="text-xs uppercase tracking-wider text-slate-400">Total Invoices Audited</p>
+                <p id="stat-total" class="text-3xl font-bold text-white mt-2">0</p>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+                <p class="text-xs uppercase tracking-wider text-slate-400">Total Spend Processed</p>
+                <p id="stat-spend" class="text-3xl font-bold text-emerald-400 mt-2">₹0</p>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+                <p class="text-xs uppercase tracking-wider text-slate-400">Flagged Compliance Risks</p>
+                <p id="stat-flagged" class="text-3xl font-bold text-rose-400 mt-2">0</p>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+                <p class="text-xs uppercase tracking-wider text-slate-400">Compliance Pass Rate</p>
+                <p id="stat-passrate" class="text-3xl font-bold text-sky-400 mt-2">100%</p>
+            </div>
+        </section>
+
+        <!-- Upload & Live Demo Section -->
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Real PDF Upload -->
+            <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-xl p-6">
+                <h2 class="text-lg font-semibold text-white">Upload Vendor Invoice (PDF)</h2>
+                <p class="text-sm text-slate-400 mt-1">
+                    Extracts Vendor, GSTIN, and Tax lines via AI, then runs automated duplicate, math, GSTIN, and ₹50k threshold checks.
+                </p>
+
+                <form id="upload-form" class="mt-5 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
+                    <input type="file" id="pdf-file" accept=".pdf" required
+                           class="block w-full text-sm text-slate-300 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-emerald-500/15 file:text-emerald-400 hover:file:bg-emerald-500/25 bg-slate-950 border border-slate-800 rounded-lg p-2 cursor-pointer" />
+                    <button type="submit" id="upload-btn"
+                            class="px-6 py-3 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition whitespace-nowrap disabled:opacity-50">
+                        Run AI Audit
+                    </button>
+                </form>
+
+                <!-- Status / Error Banner -->
+                <div id="status-banner" class="hidden mt-4 p-3 rounded-lg text-sm border"></div>
+            </div>
+
+            <!-- One-Click Demo Panel (Great for Recruiters) -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 flex flex-col justify-between">
+                <div>
+                    <h2 class="text-lg font-semibold text-white">Quick Demo Test</h2>
+                    <p class="text-xs text-slate-400 mt-1">
+                        No PDF handy? Run sample invoices live through the AI & rule engine. (Click any button twice to test Duplicate Detection!)
+                    </p>
+                </div>
+                <div class="mt-4 space-y-2.5">
+                    <button onclick="runDemo('valid')" class="demo-btn w-full text-left px-4 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm flex items-center justify-between transition">
+                        <span>1. Valid GST Invoice (₹29.5k)</span>
+                        <span class="text-xs text-emerald-400 font-medium">Run →</span>
+                    </button>
+                    <button onclick="runDemo('fraud')" class="demo-btn w-full text-left px-4 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm flex items-center justify-between transition">
+                        <span>2. Math & GSTIN Mismatch</span>
+                        <span class="text-xs text-rose-400 font-medium">Run →</span>
+                    </button>
+                    <button onclick="runDemo('high_value')" class="demo-btn w-full text-left px-4 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm flex items-center justify-between transition">
+                        <span>3. High-Value Breach (₹76.7k)</span>
+                        <span class="text-xs text-amber-400 font-medium">Run →</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Audit Log Table -->
+        <section class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+            <div class="p-5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-2">
+                    <button onclick="setFilter('ALL')" id="tab-ALL" class="filter-tab px-3.5 py-1.5 rounded-lg text-sm font-medium bg-emerald-500 text-slate-950">All</button>
+                    <button onclick="setFilter('Approved')" id="tab-Approved" class="filter-tab px-3.5 py-1.5 rounded-lg text-sm font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">Approved</button>
+                    <button onclick="setFilter('Flagged')" id="tab-Flagged" class="filter-tab px-3.5 py-1.5 rounded-lg text-sm font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">Flagged</button>
+                </div>
+                <input type="text" id="search-input" oninput="renderTable()"
+                       placeholder="Search vendor or invoice #..."
+                       class="px-4 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-emerald-500 w-full sm:w-64" />
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-950/60 text-xs uppercase text-slate-400 border-b border-slate-800">
+                            <th class="py-3.5 px-5">Invoice & Vendor</th>
+                            <th class="py-3.5 px-4">GSTIN</th>
+                            <th class="py-3.5 px-4">Financials (₹)</th>
+                            <th class="py-3.5 px-4">Status</th>
+                            <th class="py-3.5 px-4">Compliance Findings</th>
+                            <th class="py-3.5 px-4 text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="invoice-table-body" class="divide-y divide-slate-800 text-sm">
+                        <tr>
+                            <td colspan="6" class="py-10 text-center text-slate-500">
+                                No invoices audited yet. Upload a PDF or click a Quick Demo Test button above.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        let allInvoices = [];
+        let currentFilter = 'ALL';
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function formatINR(amount) {
+            return '₹' + Number(amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function showBanner(message, type = 'info') {
+            const banner = document.getElementById('status-banner');
+            banner.className = 'mt-4 p-3 rounded-lg text-sm border ';
+            if (type === 'success') {
+                banner.className += 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300';
+            } else if (type === 'error') {
+                banner.className += 'bg-rose-500/10 border-rose-500/40 text-rose-300';
+            } else {
+                banner.className += 'bg-sky-500/10 border-sky-500/40 text-sky-300';
+            }
+            banner.textContent = message;
+            banner.classList.remove('hidden');
+        }
+
+        function setLoading(isLoading) {
+            document.getElementById('upload-btn').disabled = isLoading;
+            document.querySelectorAll('.demo-btn').forEach(btn => btn.disabled = isLoading);
+            document.getElementById('upload-btn').textContent = isLoading ? 'Auditing...' : 'Run AI Audit';
+        }
+
+        async function loadDashboard() {
+            const [statsRes, invRes] = await Promise.all([
+                fetch('/dashboard-stats'),
+                fetch('/invoices')
+            ]);
+            const stats = await statsRes.json();
+            allInvoices = await invRes.json();
+
+            document.getElementById('stat-total').textContent = stats.total_invoices;
+            document.getElementById('stat-spend').textContent = formatINR(stats.total_spend);
+            document.getElementById('stat-flagged').textContent = stats.flagged_count;
+            document.getElementById('stat-passrate').textContent = stats.pass_rate + '%';
+
+            renderTable();
+        }
+
+        function setFilter(status) {
+            currentFilter = status;
+            document.querySelectorAll('.filter-tab').forEach(btn => {
+                btn.className = 'filter-tab px-3.5 py-1.5 rounded-lg text-sm font-medium bg-slate-800 text-slate-300 hover:bg-slate-700';
+            });
+            const activeBtn = document.getElementById('tab-' + status);
+            activeBtn.className = 'filter-tab px-3.5 py-1.5 rounded-lg text-sm font-medium bg-emerald-500 text-slate-950';
+            renderTable();
+        }
+
+        function renderTable() {
+            const query = document.getElementById('search-input').value.toLowerCase().trim();
+            const filtered = allInvoices.filter(inv => {
+                const matchesStatus = currentFilter === 'ALL' || inv.status === currentFilter;
+                const matchesSearch = !query ||
+                    inv.vendor_name.toLowerCase().includes(query) ||
+                    inv.invoice_number.toLowerCase().includes(query) ||
+                    inv.gst_number.toLowerCase().includes(query);
+                return matchesStatus && matchesSearch;
+            });
+
+            const tbody = document.getElementById('invoice-table-body');
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="py-10 text-center text-slate-500">
+                            No matching invoices found.
+                        </td>
+                    </tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(inv => {
+                const statusBadge = inv.status === 'Approved'
+                    ? `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Approved</span>`
+                    : `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-400 border border-rose-500/30">Flagged</span>`;
+
+                const risksHtml = inv.risks.length === 0
+                    ? `<span class="text-xs text-emerald-400/80">✓ Passed all 5 compliance rules</span>`
+                    : `<ul class="space-y-1.5">` + inv.risks.map(r => {
+                        const sevColor = r.severity === 'High'
+                            ? 'text-rose-400 bg-rose-500/10 border-rose-500/30'
+                            : r.severity === 'Medium'
+                            ? 'text-amber-300 bg-amber-500/10 border-amber-500/30'
+                            : 'text-sky-300 bg-sky-500/10 border-sky-500/30';
+                        return `<li class="text-xs px-2.5 py-1 rounded border ${sevColor}">
+                            <strong>[${escapeHtml(r.severity)}]</strong> ${escapeHtml(r.risk_reason)}
+                        </li>`;
+                    }).join('') + `</ul>`;
+
+                return `
+                    <tr class="hover:bg-slate-800/40 transition align-top">
+                        <td class="py-4 px-5">
+                            <div class="font-semibold text-white">${escapeHtml(inv.vendor_name)}</div>
+                            <div class="text-xs text-slate-400 mt-0.5">#${escapeHtml(inv.invoice_number)} · ${escapeHtml(inv.invoice_date)}</div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(inv.filename)}</div>
+                        </td>
+                        <td class="py-4 px-4 font-mono text-xs text-slate-300">${escapeHtml(inv.gst_number)}</td>
+                        <td class="py-4 px-4 text-xs space-y-0.5">
+                            <div class="text-slate-400">Sub: ${formatINR(inv.subtotal)}</div>
+                            <div class="text-slate-400">Tax: ${formatINR(inv.tax_amount)}</div>
+                            <div class="font-semibold text-white text-sm pt-0.5">Total: ${formatINR(inv.total_amount)}</div>
+                        </td>
+                        <td class="py-4 px-4">${statusBadge}</td>
+                        <td class="py-4 px-4 max-w-md">${risksHtml}</td>
+                        <td class="py-4 px-4 text-right">
+                            <button onclick="deleteInvoice(${inv.id})"
+                                    class="text-xs px-2.5 py-1.5 rounded bg-slate-800 hover:bg-rose-500/20 hover:text-rose-400 text-slate-400 border border-slate-700 transition">
+                                Delete
+                            </button>
+                        </td>
+                    </tr>`;
+            }).join('');
+        }
+
+        document.getElementById('upload-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const fileInput = document.getElementById('pdf-file');
+            if (!fileInput.files.length) return;
+
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+
+            setLoading(true);
+            showBanner('Extracting invoice fields via Llama-3.3 and running compliance rules...', 'info');
+
+            try {
+                const res = await fetch('/upload-invoice', { method: 'POST', body: formData });
+                const result = await res.json();
+                if (!res.ok) throw new Error(result.detail || 'Upload failed');
+
+                showBanner(`Audit complete for ${result.data.vendor_name} — Status: ${result.status}`, result.status === 'Approved' ? 'success' : 'error');
+                fileInput.value = '';
+                await loadDashboard();
+            } catch (err) {
+                showBanner(err.message, 'error');
+            } finally {
+                setLoading(false);
+            }
+        });
+
+        async function runDemo(scenario) {
+            setLoading(true);
+            showBanner('Running live AI extraction & compliance audit on sample invoice...', 'info');
+            try {
+                const res = await fetch(`/demo-invoice/${scenario}`, { method: 'POST' });
+                const result = await res.json();
+                if (!res.ok) throw new Error(result.detail || 'Demo failed');
+
+                showBanner(`Demo audit complete (${result.data.vendor_name}) — Status: ${result.status}`, result.status === 'Approved' ? 'success' : 'error');
+                await loadDashboard();
+            } catch (err) {
+                showBanner(err.message, 'error');
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        async function deleteInvoice(id) {
+            await fetch(`/invoices/${id}`, { method: 'DELETE' });
+            await loadDashboard();
+        }
+
+        loadDashboard();
+    </script>
+</body>
+</html>
