@@ -1,4 +1,6 @@
 # AuditFlow AI — Automated Invoice & GST Compliance Audit Platform
+<img width="1901" height="908" alt="auditflow-dashboard png" src="https://github.com/user-attachments/assets/8e9c3deb-7ca3-4619-8d79-9f010e757def"/>
+
 
 **Live Demo:** https://auditflow-ai-venky.onrender.com  
 **GitHub Repo:** https://github.com/VenkySharma996/AuditFlow-AI
